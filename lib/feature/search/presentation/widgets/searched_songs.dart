@@ -1,105 +1,92 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:musify/core/const/app_spacing.dart';
 import 'package:musify/core/widgets/async_when.dart';
 import 'package:musify/core/widgets/snack_bars.dart';
-import 'package:musify/feature/song/data/models/song.dart';
-import 'package:musify/feature/song/providers/song_stream_provider.dart';
-import 'package:musify/feature/search/presentation/widgets/song_tile.dart';
-import 'package:musify/feature/song/providers/songs_provider.dart';
+import 'package:musify/feature/search/domain/usecase/search_song_usecase.dart';
+import 'package:musify/feature/search/presentation/providers/search_mode_provider.dart';
+import 'package:musify/feature/search/presentation/providers/search_song_providers.dart';
+import 'package:musify/feature/search/presentation/widgets/build_songs_list.dart';
 
 class SearchedSongs extends ConsumerStatefulWidget {
-  const SearchedSongs({super.key});
+  const SearchedSongs({super.key, required this.query});
+  final String query;
 
   @override
-  ConsumerState<SearchedSongs> createState() => _SearchedSongsState();
+  ConsumerState<ConsumerStatefulWidget> createState() => _SearchedSongs();
 }
 
-class _SearchedSongsState extends ConsumerState<SearchedSongs> {
-  final ValueNotifier<bool> _isLoadingNewSongs = ValueNotifier(false);
+class _SearchedSongs extends ConsumerState<SearchedSongs> {
+  bool _hasReachedEnd = false;
+  late SearchQueryParams params;
   final ScrollController _scrollController = ScrollController();
+  final ValueNotifier<bool> _isLoadingNewSongs = ValueNotifier(false);
 
   @override
   void initState() {
     super.initState();
+    final mode = ref.watch(searchModeProvider);
+    params = (query: widget.query, mode: mode);
 
-    _scrollController.addListener(() {
-      if (!_isLoadingNewSongs.value) {
-        if (_scrollController.offset ==
-            _scrollController.position.maxScrollExtent) {
-          _isLoadingNewSongs.value = true;
-          loadMoreSongs();
-        }
-      }
-    });
+    _scrollController.addListener(_listener);
   }
 
-  Future<void> loadMoreSongs() async {
-    final songsNotifier = ref.read(songsProvider.notifier);
 
-    final result = await songsNotifier.loadMoreSongs();
+  void _listener() async {
+    if (!_hasReachedEnd &&
+        (_scrollController.offset ==
+            _scrollController.position.maxScrollExtent)) {
+      _isLoadingNewSongs.value = true;
 
-    if (!result.success && mounted) {
-      showAppSnackbar(
-        context: context,
-        type: result.success ? .success : .error,
-        message: result.message ?? '',
-      );
+      final result = await ref
+          .read(searchSongProvider(params).notifier)
+          .loadMoreSearchedSongs();
+
+      if (!result.success && mounted) {
+        showAppSnackbar(
+          context: context,
+          message: result.message ?? 'No more songs',
+        );
+        _hasReachedEnd = true;
+      }
+
+      _isLoadingNewSongs.value = false;
     }
+  }
 
-    _isLoadingNewSongs.value = false;
+  @override
+  void dispose() {
+    _scrollController.removeListener(_listener);
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final songsRef = ref.watch(songsProvider);
-    final songStream = ref.watch(songStreamProvider);
-    final currentSongId = songStream.asData?.value.mediaItem?.id;
-
-    return AsyncWhen(
-      value: songsRef,
-      onData: (songs) {
-        if (songs.isEmpty) {
-          return const Text('No Songs Found');
-        }
-        return Column(
-          children: [
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-                itemCount: songs.length,
-                controller: _scrollController,
-                itemBuilder: (context, index) {
-                  Song song = songs[index];
-
-                  return SongTile(
-                    song: song,
-                    isSameSong: song.id == currentSongId,
-                  );
+    final mode = ref.watch(searchModeProvider);
+    params = (query: widget.query, mode: mode);
+    final searchSongRef = ref.watch(searchSongProvider(params));
+    return Expanded(
+      child: AsyncWhen(
+        value: searchSongRef,
+        onData: (data) {
+          if (data.isEmpty) {
+            return const Center(child: Text('Search songs'));
+          }
+          return Column(
+            children: [
+              BuildSongsList(songs: data, scrollController: _scrollController),
+              ValueListenableBuilder(
+                valueListenable: _isLoadingNewSongs,
+                builder: (context, isLoadingMore, _) {
+                  if (isLoadingMore) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  return const SizedBox.shrink();
                 },
               ),
-            ),
-            ValueListenableBuilder(
-              valueListenable: _isLoadingNewSongs,
-              builder: (context, value, child) {
-                if (value) {
-                  return const Column(
-                    children: [
-                      AppSpacing.h16,
-                      SizedBox(
-                        width: 30,
-                        height: 30,
-                        child: CircularProgressIndicator(),
-                      ),
-                    ],
-                  );
-                }
-                return const SizedBox.shrink();
-              },
-            ),
-          ],
-        );
-      },
+            ],
+          );
+        },
+      ),
     );
   }
 }

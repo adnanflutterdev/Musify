@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:musify/core/extension/list_extention.dart';
 
 class Song {
   final String id;
@@ -19,15 +20,7 @@ class Song {
   final Flags flags;
   final Metadata metadata;
 
-  String getArtists() {
-    if (artists.isEmpty) return '';
-
-    if (artists.length == 1) return artists.first.name;
-
-    if (artists.length == 2) return artistList.join(' and ');
-
-    return '${artistList.sublist(0, artistList.length - 1).join(', ')} and ${artistList.last}';
-  }
+  String get getArtists => artistList.stringify;
 
   List<String> get artistList => artists.map((a) => a.name).toList();
 

@@ -43,7 +43,7 @@ class PlayButton extends ConsumerWidget {
                     id: s.media.audioUrl,
                     title: s.title,
                     artUri: Uri.parse(s.media.coverImage),
-                    artist: s.getArtists(),
+                    artist: s.getArtists,
                     duration: Duration(seconds: s.media.duration),
                     extras: {'songId': s.id, 'listen': s.stats.playCount},
                   ),
@@ -62,7 +62,7 @@ class PlayButton extends ConsumerWidget {
                       id: song.media.audioUrl,
                       title: song.title,
                       artUri: Uri.parse(song.media.coverImage),
-                      artist: song.getArtists(),
+                      artist: song.getArtists,
                       duration: Duration(seconds: song.media.duration),
                       extras: {
                         'songId': song.id,

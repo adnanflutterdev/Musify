@@ -1,53 +1,73 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:musify/feature/song/data/models/song.dart';
 import 'package:musify/feature/song/data/models/song_selection.dart';
 
-class TurnOnOffSongSelectionNotifier extends StateNotifier<bool> {
-  TurnOnOffSongSelectionNotifier() : super(false);
-
-  void start() {
-    state = true;
+class IsSongSelectionOnNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    return false;
   }
 
-  void stop() {
-    state = false;
+  void toggle() {
+    state = !state;
   }
 }
 
-final turnOnOffSongSelectionProvider =
-    StateNotifierProvider<TurnOnOffSongSelectionNotifier, bool>(
-      (ref) => TurnOnOffSongSelectionNotifier(),
-    );
-
-class SongSelectionNotifer extends StateNotifier<SongSelection> {
-  SongSelectionNotifer() : super(SongSelection());
+class SongSelectionNotifer extends Notifier<SongSelection> {
+  @override
+  SongSelection build() {
+    return SongSelection(songIds: [], songs: []);
+  }
 
   void toggleSongSelection(Song song) {
-    Map<String, Song> selectedSongs = state.selectedSongs;
-    List<String> songsOrder = state.songsOrder;
-    if (songsOrder.contains(song.id)) {
-      songsOrder.remove(song.id);
-      selectedSongs.remove(song.id);
+    List<String> songIds = state.songIds;
+    List<Song> songs = state.songs;
+    bool isSelected = songIds.contains(song.id);
+
+    if (isSelected) {
+      int songIndex = songIds.indexOf(song.id);
+
+      songIds.removeAt(songIndex);
+      songs.removeAt(songIndex);
     } else {
-      songsOrder.add(song.id);
-      selectedSongs[song.id] = song;
+      songIds.add(song.id);
+      songs.add(song);
     }
-    state = SongSelection(selectedSongs: selectedSongs, songsOrder: songsOrder);
+    state = SongSelection(songIds: songIds, songs: songs);
+  }
+
+  void reorderSong({
+    required int oldIndex,
+    required int newIndex,
+    required Song song,
+  }) {
+    List<String> songIds = state.songIds;
+    List<Song> songs = state.songs;
+    songIds.removeAt(oldIndex);
+    songs.removeAt(oldIndex);
+
+    songIds.insert(newIndex, song.id);
+    songs.insert(newIndex, song);
+
+    state = SongSelection(songIds: songIds, songs: songs);
   }
 
   void clear() {
-    state = SongSelection();
+    state = SongSelection(songIds: [], songs: []);
   }
 }
 
+final isSongSelectionOnProvider =
+    NotifierProvider<IsSongSelectionOnNotifier, bool>(
+      () => IsSongSelectionOnNotifier(),
+    );
+
 final songSelectionProvider =
-    StateNotifierProvider<SongSelectionNotifer, SongSelection>(
-      (ref) => SongSelectionNotifer(),
+    NotifierProvider<SongSelectionNotifer, SongSelection>(
+      () => SongSelectionNotifer(),
     );
 
 final isSongSelectedProvider = Provider.family<bool, String>((ref, songId) {
   final selectedSong = ref.watch(songSelectionProvider);
-  return selectedSong.songsOrder.contains(songId);
+  return selectedSong.songIds.contains(songId);
 });
-

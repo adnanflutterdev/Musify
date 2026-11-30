@@ -8,7 +8,6 @@ import 'package:musify/core/widgets/custom_app_bar.dart';
 import 'package:musify/core/widgets/custom_scaffold.dart';
 import 'package:musify/feature/song/widgets/song_track.dart';
 import 'package:musify/core/extension/app_theme_extention.dart';
-import 'package:musify/core/widgets/custom_text_form_field.dart';
 import 'package:musify/feature/song/widgets/song_selection_bar.dart';
 import 'package:musify/feature/home/presentation/screens/home_tab.dart';
 import 'package:musify/feature/app/presentation/provider/tab_provider.dart';
@@ -119,39 +118,22 @@ class _HomeScreen extends ConsumerState<HomeScreen>
   }
 
   CustomAppBar? _buildAppBar(int tabIndex) {
+    final textStyle = context.text.displayLarge?.copyWith(
+      color: context.colors.primary,
+      letterSpacing: 1.1,
+      fontFamily: 'Serif',
+    );
     switch (tabIndex) {
       case == 0:
         return CustomAppBar(
           buildAppLogo: true,
-          title: Text(
-            'Musify',
-            style: context.text.displayLarge?.copyWith(
-              color: context.colors.primary,
-              letterSpacing: 1.1,
-              fontFamily: 'Serif',
-            ),
-            textScaler: .noScaling,
-          ),
+          title: Text('Musify', style: textStyle, textScaler: .noScaling),
         );
-      case == 1:
-        return const CustomAppBar(
-          hasLeading: false,
-          verticalPadding: AppSpacing.h4,
-          title: CustomTextField(
-            prefixIconSize: 25,
-            prefixIcon: Icons.search,
-            suffixIcon: Icons.close,
-            hintText: 'Search song, artist, movie, genre, category',
-          ),
-        );
+      // Search Screen will be handeled in search tab
       case == 2:
         return CustomAppBar(
-          hasLeading: false,
-          title: Text(
-            'My Playlists',
-            textScaler: .noScaling,
-            style: context.text.displayMedium,
-          ),
+          buildAppLogo: true,
+          title: Text('My Playlists', textScaler: .noScaling, style: textStyle),
           trailing: IconButton(
             onPressed: () {
               AppNavigator.push(const CreatePlaylistScreen());
@@ -161,13 +143,8 @@ class _HomeScreen extends ConsumerState<HomeScreen>
         );
       case == 3:
         return CustomAppBar(
-          hasLeading: false,
-          title: Text(
-            'Account',
-            textScaler: .noScaling,
-            style: context.text.displayMedium,
-          ),
-          trailing: const SizedBox(height: 48),
+          buildAppLogo: true,
+          title: Text('Account', textScaler: .noScaling, style: textStyle),
         );
       default:
         return null;

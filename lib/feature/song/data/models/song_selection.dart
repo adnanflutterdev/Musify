@@ -1,10 +1,8 @@
 import 'package:musify/feature/song/data/models/song.dart';
 
 class SongSelection {
-  final Map<String, Song> selectedSongs;
-  final List<String> songsOrder;
+  final List<String> songIds;
+  final List<Song> songs;
 
-  SongSelection({Map<String, Song>? selectedSongs, List<String>? songsOrder})
-    : selectedSongs = selectedSongs ?? {},
-      songsOrder = songsOrder ?? [];
+  SongSelection({required this.songIds, required this.songs});
 }

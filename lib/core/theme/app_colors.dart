@@ -117,16 +117,10 @@ class AppThemeColors {
   // ============================================================
 
   // Light theme
-  static const Color lightError = Color(0xFFB91C1C);
-  static const Color lightSuccess = Color(0xFF166534);
-  static const Color lightWarning = Color(0xFF92400E);
-  static const Color lightInfo = Color(0xFF1D4ED8);
-
-  // Dark theme
-  static const Color darkError = Color(0xFF450A0A);
-  static const Color darkSuccess = Color(0xFF052E16);
-  static const Color darkWarning = Color(0xFF451A03);
-  static const Color darkInfo = Color(0xFF172554);
+  static const Color error = Color(0xFFB91C1C);
+  static const Color success = Color(0xFF166534);
+  static const Color warning = Color(0xFF92400E);
+  static const Color info = Color(0xFF1D4ED8);
 
   static const Color onError = Color(0xFFFEE2E2);
   static const Color onSuccess = Color(0xFFDCFCE7);
@@ -202,13 +196,13 @@ class AppThemeColors {
         gradient: darkGradient,
         gradientStopsT: gradientStopsT,
         gradientStopsR: gradientStopsR,
-        error: darkError,
+        error: error,
         onError: onError,
-        success: darkSuccess,
+        success: success,
         onSuccess: onSuccess,
-        warning: darkWarning,
+        warning: warning,
         onWarning: onWarning,
-        info: darkInfo,
+        info: info,
         onInfo: onInfo,
         neutral: neutral,
         onNeutral: onNeutral,
@@ -239,13 +233,13 @@ class AppThemeColors {
         gradient: lightGradient,
         gradientStopsT: gradientStopsT,
         gradientStopsR: gradientStopsR,
-        error: lightError,
+        error: error,
         onError: onError,
-        success: lightSuccess,
+        success: success,
         onSuccess: onSuccess,
-        warning: lightWarning,
+        warning: warning,
         onWarning: onWarning,
-        info: lightInfo,
+        info: info,
         onInfo: onInfo,
         neutral: neutral,
         onNeutral: onNeutral,

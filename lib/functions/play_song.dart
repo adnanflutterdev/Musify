@@ -8,7 +8,7 @@ void playSong({required Song song, required AudioPlayerHandler audioProvider}) {
       id: song.media.audioUrl,
       title: song.title,
       artUri: Uri.parse(song.media.coverImage),
-      artist: song.getArtists(),
+      artist: song.getArtists,
       duration: Duration(seconds: song.media.duration),
       extras: {'songId': song.id, 'listen': song.stats.playCount},
     ),

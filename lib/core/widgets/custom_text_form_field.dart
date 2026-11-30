@@ -147,7 +147,8 @@ class CustomTextField extends StatelessWidget {
             return Text(
               errorText,
               style: context.text.labelMedium?.copyWith(
-                color: context.colors.error,
+                fontSize: 13,
+                color: context.colors.textFieldError,
               ),
             );
           },

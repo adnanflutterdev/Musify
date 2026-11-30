@@ -15,11 +15,10 @@ class SubscriptionConfig {
     return SubscriptionConfig(
       enabled: json['enabled'] ?? false,
       currency: json['currency'] ?? 'INR',
-      plans: (json['plans'] as List?)
+      plans:
+          (json['plans'] as List?)
               ?.map(
-                (e) => SubscriptionPlan.fromJson(
-                  Map<String, dynamic>.from(e),
-                ),
+                (e) => SubscriptionPlan.fromJson(Map<String, dynamic>.from(e)),
               )
               .toList() ??
           [],
@@ -65,7 +64,7 @@ class SubscriptionPlan {
       billingPeriod: json['billingPeriod'] ?? '',
       isPopular: json['isPopular'] ?? false,
       isActive: json['isActive'] ?? true,
-      features: stringList(json['features']),
+      features: parseStringList(json['features']),
     );
   }
 

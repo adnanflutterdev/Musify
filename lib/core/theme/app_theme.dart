@@ -40,7 +40,7 @@ class AppTheme {
       secondary: primaryDark,
       onSecondary: AppThemeColors.white,
 
-      error: AppThemeColors.lightError,
+      error: AppThemeColors.error,
       onError: AppThemeColors.onError,
 
       surface: AppThemeColors.lightSurface,
@@ -106,13 +106,13 @@ class AppTheme {
 
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppThemeColors.lightError),
+        borderSide: const BorderSide(color: AppThemeColors.error),
       ),
 
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(
-          color: AppThemeColors.lightError,
+          color: AppThemeColors.error,
           width: 2,
         ),
       ),
@@ -126,7 +126,7 @@ class AppTheme {
       ),
 
       errorStyle: AppTextStyles.bodySmall.copyWith(
-        color: AppThemeColors.lightError,
+        color: AppThemeColors.error,
       ),
     ),
 
@@ -236,7 +236,7 @@ class AppTheme {
       secondary: primaryDark,
       onSecondary: AppThemeColors.white,
 
-      error: AppThemeColors.darkError,
+      error: AppThemeColors.error,
       onError: AppThemeColors.onError,
 
       surface: AppThemeColors.darkSurface,
@@ -302,12 +302,12 @@ class AppTheme {
 
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppThemeColors.darkError),
+        borderSide: const BorderSide(color: AppThemeColors.error),
       ),
 
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppThemeColors.darkError, width: 2),
+        borderSide: const BorderSide(color: AppThemeColors.error, width: 2),
       ),
 
       hintStyle: AppTextStyles.bodyMedium.copyWith(
@@ -319,7 +319,7 @@ class AppTheme {
       ),
 
       errorStyle: AppTextStyles.bodySmall.copyWith(
-        color: AppThemeColors.darkError,
+        color: AppThemeColors.error,
       ),
     ),
 

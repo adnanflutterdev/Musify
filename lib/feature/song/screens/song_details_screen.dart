@@ -192,9 +192,9 @@ class SongDetailsScreen extends StatelessWidget {
               color: context.colors.white,
             ),
           ),
-          if (song.getArtists().isNotEmpty)
+          if (song.getArtists.isNotEmpty)
             Text(
-              song.getArtists(),
+              song.getArtists,
 
               style: context.text.bodyLarge?.copyWith(
                 color: context.colors.white.withValues(alpha: 0.8),
@@ -283,7 +283,7 @@ class SongDetailsScreen extends StatelessWidget {
                     id: song.media.audioUrl,
                     title: song.title,
                     artUri: Uri.parse(song.media.coverImage),
-                    artist: song.getArtists(),
+                    artist: song.getArtists,
                     duration: Duration(seconds: song.media.duration),
                     extras: {'songId': song.id},
                   );

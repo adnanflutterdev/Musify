@@ -74,18 +74,15 @@ class _CreatePlaylistScreenState extends ConsumerState<CreatePlaylistScreen> {
   @override
   Widget build(BuildContext context) {
     final turnOnOffSongSelectionNotifier = ref.watch(
-      turnOnOffSongSelectionProvider.notifier,
+      isSongSelectionOnProvider.notifier,
     );
     final songSelectionNotifer = ref.watch(songSelectionProvider.notifier);
     final selectedSongs = ref.watch(songSelectionProvider);
-    List<Song> addedSongs = selectedSongs.songsOrder
-        .map((songId) => selectedSongs.selectedSongs[songId])
-        .whereType<Song>()
-        .toList();
+    List<Song> addedSongs = selectedSongs.songs;
     //
 
     void clearProvider() {
-      turnOnOffSongSelectionNotifier.stop();
+      turnOnOffSongSelectionNotifier.toggle();
       songSelectionNotifer.clear();
       AppNavigator.pop();
     }
@@ -145,7 +142,7 @@ class _CreatePlaylistScreenState extends ConsumerState<CreatePlaylistScreen> {
                     const Spacer(),
                     IconButton(
                       onPressed: () async {
-                        turnOnOffSongSelectionNotifier.start();
+                        turnOnOffSongSelectionNotifier.toggle();
                         AppNavigator.push(
                           SelectSongScreen(
                             turnOnOffSongSelectionNotifier:
@@ -196,7 +193,7 @@ class _CreatePlaylistScreenState extends ConsumerState<CreatePlaylistScreen> {
                                       ),
                                 ),
                                 title: Text(song.title),
-                                subtitle: Text(song.getArtists()),
+                                subtitle: Text(song.getArtists),
                                 trailing: IconButton(
                                   onPressed: () {
                                     songSelectionNotifer.toggleSongSelection(
@@ -216,13 +213,9 @@ class _CreatePlaylistScreenState extends ConsumerState<CreatePlaylistScreen> {
                       right: 10,
                       child: CustomTextButton(
                         onPressed: () async {
-                          await createPlaylist(
-                            songIds: selectedSongs.songsOrder,
-                          );
+                          await createPlaylist(songIds: selectedSongs.songIds);
                           clearProvider();
-                          if (!context.mounted) {
-                            return;
-                          }
+                          if (!context.mounted) {}
                           AppNavigator.pop();
                         },
                         title: 'Create',

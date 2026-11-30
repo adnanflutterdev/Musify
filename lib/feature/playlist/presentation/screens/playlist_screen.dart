@@ -6,7 +6,6 @@ import 'package:musify/core/extension/app_theme_extention.dart';
 import 'package:musify/core/utils/app_navigator.dart';
 import 'package:musify/feature/song/data/models/song.dart';
 import 'package:musify/feature/song/providers/song_selection_provider.dart';
-import 'package:musify/feature/song/providers/song_stream_provider.dart';
 import 'package:musify/core/widgets/buttons/more_button.dart';
 import 'package:musify/feature/search/presentation/widgets/song_tile.dart';
 import 'package:musify/feature/song/widgets/song_selection_bar.dart';
@@ -57,12 +56,8 @@ class PlaylistScreen extends StatelessWidget {
                       Song song = songs[index];
                       return Consumer(
                         builder: (context, ref, child) {
-                          final songStream = ref.watch(songStreamProvider);
-                          final currentSongId =
-                              songStream.asData?.value.mediaItem?.id;
                           return SongTile(
                             song: song,
-                            isSameSong: song.id == currentSongId,
                           );
                         },
                       );
@@ -103,7 +98,7 @@ class PlaylistScreen extends StatelessWidget {
                 builder: (context, ref, child) {
                   return IconButton(
                     onPressed: () {
-                      ref.read(turnOnOffSongSelectionProvider.notifier).stop();
+                      ref.read(isSongSelectionOnProvider.notifier).toggle();
                       AppNavigator.pop();
                     },
                     icon: const Icon(Icons.arrow_back),

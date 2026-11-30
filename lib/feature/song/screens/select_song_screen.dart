@@ -11,7 +11,7 @@ class SelectSongScreen extends StatelessWidget {
     super.key,
     required this.turnOnOffSongSelectionNotifier,
   });
-  final TurnOnOffSongSelectionNotifier turnOnOffSongSelectionNotifier;
+  final IsSongSelectionOnNotifier turnOnOffSongSelectionNotifier;
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -20,11 +20,11 @@ class SelectSongScreen extends StatelessWidget {
         if (didPop) {
           return;
         }
-        turnOnOffSongSelectionNotifier.stop();
+        turnOnOffSongSelectionNotifier.toggle();
         AppNavigator.pop();
       },
       child: Scaffold(
-        backgroundColor: context.colors.surface,
+        backgroundColor: context.colors.surface, 
         appBar: AppBar(
           backgroundColor: context.colors.background,
           toolbarHeight: 1,

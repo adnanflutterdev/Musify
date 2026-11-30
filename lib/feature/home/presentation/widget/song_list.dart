@@ -91,7 +91,7 @@ class SongList extends ConsumerWidget {
                               _buildImage(song.media.coverImage, imageSize),
                               AppSpacing.h4,
                               Text(
-                                '${song.title}${song.getArtists().isNotEmpty ? ' - ' : ''}${song.getArtists()}',
+                                '${song.title}${song.getArtists.isNotEmpty ? ' - ' : ''}${song.getArtists}',
                                 maxLines: 2,
                                 overflow: .ellipsis,
                               ),

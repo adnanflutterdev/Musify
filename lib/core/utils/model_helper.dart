@@ -38,11 +38,8 @@ int parseInt(dynamic value) {
   return int.tryParse(value?.toString() ?? '') ?? 0;
 }
 
-List<String> stringList(dynamic value) {
+List<String> parseStringList(dynamic value) {
   if (value is! List) return [];
 
-  return value
-      .map((e) => e.toString())
-      .where((e) => e.isNotEmpty)
-      .toList();
+  return value.map((e) => e.toString()).where((e) => e.isNotEmpty).toList();
 }

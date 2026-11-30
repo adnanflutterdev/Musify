@@ -17,6 +17,7 @@ class CustomAppBar extends StatelessWidget {
     this.backgroundColor,
     this.verticalPadding,
     this.onTap,
+    this.child,
 
     this.hasLeading = true,
     this.buildAppLogo = false,
@@ -31,6 +32,7 @@ class CustomAppBar extends StatelessWidget {
   final Color? backgroundColor;
   final void Function()? onTap;
   final SizedBox? verticalPadding;
+  final Widget? child;
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -78,10 +80,7 @@ class CustomAppBar extends StatelessWidget {
                             () {
                               AppNavigator.pop();
                             },
-                        icon: const Icon(
-                          Icons.arrow_back,
-                          size: 30,
-                        ),
+                        icon: const Icon(Icons.arrow_back, size: 30),
                       ),
                     ?titleSpacing,
                     Expanded(child: title),
@@ -89,6 +88,7 @@ class CustomAppBar extends StatelessWidget {
                     AppSpacing.w12,
                   ],
                 ),
+                ?child,
                 ?verticalPadding,
               ],
             ),
