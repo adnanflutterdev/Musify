@@ -25,6 +25,7 @@ class AppSpacing {
   static const double radiusMd = 12;
   static const double radiusLg = 16;
   static const double radiusXl = 20;
+  static const double radiusXXl = 40;
   static const double radiusRound = 100;
 
   // ============================================================

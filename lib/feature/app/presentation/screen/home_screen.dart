@@ -8,7 +8,6 @@ import 'package:musify/core/widgets/custom_app_bar.dart';
 import 'package:musify/core/widgets/custom_scaffold.dart';
 import 'package:musify/feature/song/widgets/song_track.dart';
 import 'package:musify/core/extension/app_theme_extention.dart';
-import 'package:musify/feature/song/widgets/song_selection_bar.dart';
 import 'package:musify/feature/home/presentation/screens/home_tab.dart';
 import 'package:musify/feature/app/presentation/provider/tab_provider.dart';
 import 'package:musify/feature/search/presentation/screens/search_tab.dart';
@@ -105,7 +104,7 @@ class _HomeScreen extends ConsumerState<HomeScreen>
         ),
         footer: Column(
           children: [
-            const SongSelectionBar(),
+            // const SongSelectionBar(),
             const SongTrack(),
             PageNavigationBar(
               tabIndex: tabIndex,

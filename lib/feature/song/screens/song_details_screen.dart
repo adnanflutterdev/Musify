@@ -195,7 +195,7 @@ class SongDetailsScreen extends StatelessWidget {
           if (song.getArtists.isNotEmpty)
             Text(
               song.getArtists,
-
+              textAlign: .center,
               style: context.text.bodyLarge?.copyWith(
                 color: context.colors.white.withValues(alpha: 0.8),
               ),

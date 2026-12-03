@@ -75,7 +75,7 @@ class SongTile extends ConsumerWidget {
           imageBuilder: (context, imageProvider) =>
               CircleAvatar(radius: 25, backgroundImage: imageProvider),
         ),
-        title: Text(song.title, maxLines: 1),
+        title: Text(song.title, maxLines: 1, overflow: .ellipsis),
         subtitle: Row(
           children: [
             Expanded(child: Text(subtitle)),
@@ -86,8 +86,15 @@ class SongTile extends ConsumerWidget {
               ),
           ],
         ),
-        trailing: isSongSelectionOn
-            ? Icon(isSongSelected ? Icons.check : null)
+        trailing: (isSongSelectionOn && isSongSelected)
+            ? Container(
+                decoration: BoxDecoration(
+                  shape: .circle,
+                  color: context.colors.primaryDark,
+                ),
+                padding: const EdgeInsets.all(AppSpacing.xs),
+                child: const Icon(Icons.check),
+              )
             : null,
       ),
     );

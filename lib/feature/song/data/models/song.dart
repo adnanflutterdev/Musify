@@ -1,3 +1,4 @@
+import 'package:audio_service/audio_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:musify/core/extension/list_extention.dart';
 
@@ -108,6 +109,17 @@ class Song {
       stats: stats ?? this.stats,
       flags: flags ?? this.flags,
       metadata: metadata ?? this.metadata,
+    );
+  }
+
+  MediaItem toMediaItem() {
+    return MediaItem(
+      id: media.audioUrl,
+      title: title,
+      artUri: Uri.parse(media.coverImage),
+      artist: getArtists,
+      duration: Duration(seconds: media.duration),
+      extras: {'songId': id, 'listen': stats.playCount},
     );
   }
 }

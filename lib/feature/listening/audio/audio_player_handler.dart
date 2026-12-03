@@ -214,7 +214,29 @@ class AudioPlayerHandler extends BaseAudioHandler
     // set playlist to player
     await _player.setAudioSources(sources, initialIndex: index);
 
-    await _player.play();
+    _player.play();
+  }
+
+  Future<void> addPlayPlaylistToQueue(List<MediaItem> mediaItems) async {
+    // Incoming media list
+    List<MediaItem> newMediaItems = mediaItems;
+    _playList.addAll(newMediaItems);
+
+    // send data to audio service
+    queue.add(_playList);
+
+    // convert to AudioSources
+    final sources = newMediaItems
+        .map(
+          (mediaItem) =>
+              AudioSource.uri(Uri.parse(mediaItem.id), tag: mediaItem),
+        )
+        .toList();
+
+    // set playlist to player
+    await _player.addAudioSources(sources);
+
+    // await _player.play();
   }
 
   void _stopSongDurationTimer() {
@@ -353,9 +375,7 @@ class AudioPlayerHandler extends BaseAudioHandler
   Future<void> play() async {
     if (_player.processingState == .completed && !_player.hasNext) {
       await _player.seek(Duration.zero);
-      onSongChanged(
-        queue.value[_player.currentIndex ?? 0].extras?['songId'],
-      );
+      onSongChanged(queue.value[_player.currentIndex ?? 0].extras?['songId']);
     }
     await _player.play();
   }

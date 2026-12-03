@@ -19,6 +19,9 @@ class SongTrack extends ConsumerWidget {
     return songStream.whenOrNull(
           data: (data) {
             final mediaItem = data.mediaItem;
+            final isBuffering =
+                (data.playbackState.processingState == .buffering) ||
+                (data.playbackState.processingState == .loading);
             final isPlaying = data.playbackState.playing;
             final currentPosition = data.currentPosition;
             final bufferedPosition = data.bufferedPosition;
@@ -86,16 +89,28 @@ class SongTrack extends ConsumerWidget {
                             }
                           },
                           child: Container(
-                            width: 30,
-                            height: 30,
+                            width: 35,
+                            height: 35,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: context.colors.primaryDark,
                             ),
-                            child: Icon(
-                              color: context.colors.white,
-                              isPlaying ? Icons.pause : Icons.play_arrow,
-                            ),
+                            child: isBuffering
+                                ? Center(
+                                    child: SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: Center(
+                                        child: CircularProgressIndicator(
+                                          color: context.colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                : Icon(
+                                    color: context.colors.white,
+                                    isPlaying ? Icons.pause : Icons.play_arrow,
+                                  ),
                           ),
                         ),
                       ),

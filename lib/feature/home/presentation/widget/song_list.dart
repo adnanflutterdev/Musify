@@ -38,7 +38,7 @@ class SongList extends ConsumerWidget {
         final textHeight =
             textScaler.scale(textStyle.fontSize!) * lineHeight * 2;
 
-        final boxHeight = imageSize + 4 + textHeight + (verticalPadding * 4);
+        final boxHeight = imageSize + 5 + textHeight + (verticalPadding * 4);
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           child: Column(

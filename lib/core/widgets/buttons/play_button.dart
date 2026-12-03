@@ -57,19 +57,7 @@ class PlayButton extends ConsumerWidget {
               }
             } else {
               List<MediaItem> mediaItems = songs!
-                  .map(
-                    (song) => MediaItem(
-                      id: song.media.audioUrl,
-                      title: song.title,
-                      artUri: Uri.parse(song.media.coverImage),
-                      artist: song.getArtists,
-                      duration: Duration(seconds: song.media.duration),
-                      extras: {
-                        'songId': song.id,
-                        'listen': song.stats.playCount,
-                      },
-                    ),
-                  )
+                  .map((song) => song.toMediaItem())
                   .toList();
               audioProvider.playPlaylist(mediaItems, 0);
             }
