@@ -30,7 +30,7 @@ class SongsDataSource {
   Future<List<Song>> getSongsByIds(List<String> songIds) async {
     final snapshots = await firestore
         .collection('songs')
-        .where(FieldPath.documentId, whereIn: songIds)
+        .where(FieldPath.documentId, whereIn: songIds.take(30))
         .get();
 
     Map<String, Song> docs = {
