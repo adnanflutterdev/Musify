@@ -20,6 +20,7 @@ class SearchSongDataSource {
     Query<Map<String, dynamic>> newDocument = firestore
         .collection('searchSong')
         .where(mode.fieldName, arrayContainsAny: queryTokens)
+        .orderBy('title')
         .limit(30);
     if ((query == _lastQuery || query.isEmpty) && _lastDocument != null) {
       newDocument = newDocument.startAfterDocument(_lastDocument!);

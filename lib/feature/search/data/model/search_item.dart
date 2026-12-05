@@ -18,6 +18,7 @@ enum SearchMode {
 }
 
 class SearchItem {
+  final String title;
   final String songId;
   final List<String> titleTokens;
   final List<String> artistTokens;
@@ -29,6 +30,7 @@ class SearchItem {
   final List<String> tagTokens;
 
   SearchItem({
+    required this.title,
     required this.songId,
     required this.titleTokens,
     required this.artistTokens,
@@ -82,6 +84,7 @@ class SearchItem {
 
   factory SearchItem.fromFirebase(Map<String, dynamic> searchItem) {
     return SearchItem(
+      title: searchItem['title'],
       songId: searchItem['songId'],
       titleTokens: parseStringList(searchItem['titleTokens']),
       artistTokens: parseStringList(searchItem['artistTokens']),
@@ -130,6 +133,7 @@ class SearchItem {
 
     SearchItem item = SearchItem(
       songId: song.id,
+      title: song.title,
       titleTokens: titleTokens,
       artistTokens: artistTokens,
       movieTokens: movieTokens,
@@ -144,6 +148,7 @@ class SearchItem {
 
   Map<String, dynamic> toFirebase() {
     return {
+      'title': title.toLowerCase(),
       'songId': songId,
       'titleTokens': titleTokens,
       'artistTokens': artistTokens,

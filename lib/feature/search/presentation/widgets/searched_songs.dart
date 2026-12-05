@@ -30,7 +30,6 @@ class _SearchedSongs extends ConsumerState<SearchedSongs> {
     _scrollController.addListener(_listener);
   }
 
-
   void _listener() async {
     if (!_hasReachedEnd &&
         (_scrollController.offset ==
@@ -69,7 +68,7 @@ class _SearchedSongs extends ConsumerState<SearchedSongs> {
         value: searchSongRef,
         onData: (data) {
           if (data.isEmpty) {
-            return const Center(child: Text('Search songs'));
+            return const Center(child: Text('No Songs Found'));
           }
           return Column(
             children: [
