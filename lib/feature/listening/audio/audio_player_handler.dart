@@ -302,73 +302,77 @@ class AudioPlayerHandler extends BaseAudioHandler
     LastPlayedSong? lastPlayedSong,
   }) async {
     final recentlyPlayedState = provider.read(recentlyPlayedProvider);
-    final recentlyPlayedSongs = recentlyPlayedState.when(
-      data: (songs) => songs,
+    recentlyPlayedState.when(
+      data: (recentlyPlayedSongs) async {
+        final DateTime now = DateTime.now();
+        final notifier = provider.read(listeningProvider.notifier);
+        String songId = lastPlayedSong != null
+            ? lastPlayedSong.songId
+            : queue.value[_player.currentIndex ?? 0].extras?['songId'];
+
+        bool canUpdate = recentlyPlayedSongs
+            .map((r) => r.songId)
+            .contains(songId);
+        String? docToBeDeleted =
+            (recentlyPlayedSongs.length >= 30 && !canUpdate)
+            ? recentlyPlayedSongs.last.songId
+            : null;
+
+        RecentlyPlayed recentlyPlayed;
+        RecentlyPlayedHistory recentlyPlayedHistory;
+
+        if (lastPlayedSong != null) {
+          recentlyPlayed = RecentlyPlayed(
+            songId: songId,
+            playedAt: lastPlayedSong.playedAt,
+            completed: completed,
+            durationPlayed: lastPlayedSong.duration,
+          );
+
+          recentlyPlayedHistory = RecentlyPlayedHistory(
+            id: const Uuid().v4(),
+            songId: songId,
+            completed: completed,
+            durationPlayed: lastPlayedSong.duration,
+            startedAt: lastPlayedSong.playedAt,
+            endedAt: lastPlayedSong.playedAt.add(
+              Duration(seconds: lastPlayedSong.duration),
+            ),
+          );
+        } else {
+          recentlyPlayed = RecentlyPlayed(
+            songId: songId,
+            playedAt: _playedAt ?? now,
+            completed: completed,
+            durationPlayed: _player.position.inSeconds,
+          );
+
+          recentlyPlayedHistory = RecentlyPlayedHistory(
+            id: const Uuid().v4(),
+            songId: songId,
+            completed: completed,
+            durationPlayed: _player.position.inSeconds,
+            startedAt: _playedAt ?? now,
+            endedAt: now,
+          );
+        }
+
+        await notifier.addRecentlyPlayed(
+          AddRecentlyPlayedParams(
+            recentlyPlayed: recentlyPlayed,
+            canUpdate: canUpdate,
+            docToBeDeleted: docToBeDeleted,
+          ),
+        );
+        await notifier.addRecentlyPlayedHistory(
+          AddRecentlyPlayedHistoryParams(recentlyPlayedHistory),
+        );
+
+        debugPrint('History Updated');
+      },
       loading: () => <RecentlyPlayed>[],
       error: (error, stackTrace) => <RecentlyPlayed>[],
     );
-    final DateTime now = DateTime.now();
-    final notifier = provider.read(listeningProvider.notifier);
-    String songId = lastPlayedSong != null
-        ? lastPlayedSong.songId
-        : queue.value[_player.currentIndex ?? 0].extras?['songId'];
-
-    bool canUpdate = recentlyPlayedSongs.map((r) => r.songId).contains(songId);
-    String? docToBeDeleted = (recentlyPlayedSongs.length >= 20 && !canUpdate)
-        ? recentlyPlayedSongs.last.songId
-        : null;
-
-    RecentlyPlayed recentlyPlayed;
-    RecentlyPlayedHistory recentlyPlayedHistory;
-
-    if (lastPlayedSong != null) {
-      recentlyPlayed = RecentlyPlayed(
-        songId: songId,
-        playedAt: lastPlayedSong.playedAt,
-        completed: completed,
-        durationPlayed: lastPlayedSong.duration,
-      );
-
-      recentlyPlayedHistory = RecentlyPlayedHistory(
-        id: const Uuid().v4(),
-        songId: songId,
-        completed: completed,
-        durationPlayed: lastPlayedSong.duration,
-        startedAt: lastPlayedSong.playedAt,
-        endedAt: lastPlayedSong.playedAt.add(
-          Duration(seconds: lastPlayedSong.duration),
-        ),
-      );
-    } else {
-      recentlyPlayed = RecentlyPlayed(
-        songId: songId,
-        playedAt: _playedAt ?? now,
-        completed: completed,
-        durationPlayed: _player.position.inSeconds,
-      );
-
-      recentlyPlayedHistory = RecentlyPlayedHistory(
-        id: const Uuid().v4(),
-        songId: songId,
-        completed: completed,
-        durationPlayed: _player.position.inSeconds,
-        startedAt: _playedAt ?? now,
-        endedAt: now,
-      );
-    }
-
-    await notifier.addRecentlyPlayed(
-      AddRecentlyPlayedParams(
-        recentlyPlayed: recentlyPlayed,
-        canUpdate: canUpdate,
-        docToBeDeleted: docToBeDeleted,
-      ),
-    );
-    await notifier.addRecentlyPlayedHistory(
-      AddRecentlyPlayedHistoryParams(recentlyPlayedHistory),
-    );
-
-    debugPrint('History Updated');
   }
 
   @override
