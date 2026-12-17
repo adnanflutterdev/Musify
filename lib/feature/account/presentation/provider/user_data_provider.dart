@@ -91,8 +91,14 @@ final userDataProvider = FutureProvider<UserData?>((ref) async {
 });
 
 final recentlyPlayedProvider = StreamProvider<List<RecentlyPlayed>>((ref) {
-  final usecase = ref.read(getRecentlyPlayedUsecaseProvider);
-  return usecase(NoParams());
+  print('RecentlyPlayed provider initialized: ${identityHashCode(ref)}');
+
+  final usecase = ref.watch(getRecentlyPlayedUsecaseProvider);
+
+  return usecase(NoParams()).map((songs) {
+    print('RecentlyPlayed emitted: ${songs.length}');
+    return songs;
+  });
 });
 
 final recentlyPlayedHistoryProvider =

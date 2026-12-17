@@ -24,6 +24,7 @@ class AudioPlayerHandler extends BaseAudioHandler
   DateTime? _playedAt;
   Timer? _songDurationTimer;
   bool _completionHandled = false;
+  late final Future<void> initialization;
 
   final ProviderContainer provider;
 
@@ -64,29 +65,58 @@ class AudioPlayerHandler extends BaseAudioHandler
   }
 
   AudioPlayerHandler(this.provider) {
-    _init();
+    initialization = _init();
   }
 
   Future<void> _init() async {
     // Set up audio Session
-    final session = await AudioSession.instance;
-    await session.configure(const AudioSessionConfiguration.music());
-
-    LastPlayedSong? lastPlayedSong = AppPreferences.getLastPlayedSong();
-    if (lastPlayedSong != null) {
-      debugPrint('\n\nLast played song need to be synced!!!!');
-      await updateRecentlyPlayed(
-        completed: false,
-        lastPlayedSong: lastPlayedSong,
-      );
-      debugPrint('\n\nDeleting last played song after syncing');
-      AppPreferences.deleteLastPlayedSong();
-      _songDurationTimer?.cancel();
-    } else {
-      debugPrint('\n\nNo need to sync songs!!!!');
+    try {
+      final session = await AudioSession.instance;
+      await session.configure(const AudioSessionConfiguration.music());
+      _registerListener();
+      unawaited(_syncLastPlayedSong());
+    } catch (error, stackTrace) {
+      debugPrint('Audio initialization failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      rethrow;
     }
 
+    // LastPlayedSong? lastPlayedSong = AppPreferences.getLastPlayedSong();
+    // if (lastPlayedSong != null) {
+    //   debugPrint('\n\nLast played song need to be synced!!!!');
+    //   print(lastPlayedSong.toString());
+    //   await _enqueueHistoryUpdate(
+    //     completed: false,
+    //     lastPlayedSong: lastPlayedSong,
+    //   );
+    //   debugPrint('\n\nDeleting last played song after syncing');
+    //   AppPreferences.deleteLastPlayedSong();
+    //   _songDurationTimer?.cancel();
+    // } else {
+    //   debugPrint('\n\nNo need to sync songs!!!!');
+    // }
+
     // Forward JustAudio states to AudioService
+  }
+
+  Future<void> _syncLastPlayedSong() async {
+    final lastPlayedSong = AppPreferences.getLastPlayedSong();
+
+    if (lastPlayedSong == null) return;
+
+    debugPrint('Synchronizing last played song: $lastPlayedSong');
+
+    await _enqueueHistoryUpdate(
+      completed: false,
+      lastPlayedSong: lastPlayedSong,
+    );
+
+    AppPreferences.deleteLastPlayedSong();
+
+    debugPrint('Last played song synchronized successfully');
+  }
+
+  void _registerListener() {
     _player.playbackEventStream.listen((event) async {
       bool playing = _player.playing;
 
@@ -128,7 +158,7 @@ class AudioPlayerHandler extends BaseAudioHandler
             bufferedPosition: _player.bufferedPosition,
           ),
         );
-        await updateRecentlyPlayed(completed: true);
+        await _enqueueHistoryUpdate(completed: true);
         if (!_player.hasNext) {
           debugPrint(
             "\n\nNo songs are in queue. We can delete last played song",
@@ -150,6 +180,16 @@ class AudioPlayerHandler extends BaseAudioHandler
         }
       }
     });
+  }
+
+  String? getCurrentSongId() {
+    final index = _player.currentIndex;
+
+    if (index == null || index < 0 || index >= queue.value.length) {
+      return null;
+    }
+
+    return queue.value[index].extras?['songId'] as String?;
   }
 
   Future<void> toggleSuffleMode() async {
@@ -283,8 +323,7 @@ class AudioPlayerHandler extends BaseAudioHandler
         return;
       }
 
-      final currentSongId =
-          queue.value[_player.currentIndex ?? 0].extras?['songId'];
+      final currentSongId = getCurrentSongId();
       if (songId == currentSongId) {
         provider
             .read(listeningProvider.notifier)
@@ -297,89 +336,111 @@ class AudioPlayerHandler extends BaseAudioHandler
     });
   }
 
+  Future<void> _historyUpdateFuture = Future.value();
+
+  Future<void> _enqueueHistoryUpdate({
+    required bool completed,
+    LastPlayedSong? lastPlayedSong,
+  }) {
+    final operation = _historyUpdateFuture.then((_) {
+      return updateRecentlyPlayed(
+        completed: completed,
+        lastPlayedSong: lastPlayedSong,
+      );
+    });
+
+    // Keep the queue operational even if one update fails.
+    _historyUpdateFuture = operation.catchError((error, stackTrace) {
+      debugPrint('History queue error: $error');
+    });
+
+    return operation;
+  }
+
   Future<void> updateRecentlyPlayed({
     required bool completed,
     LastPlayedSong? lastPlayedSong,
   }) async {
-    final recentlyPlayedState = provider.read(recentlyPlayedProvider);
-    recentlyPlayedState.when(
-      data: (recentlyPlayedSongs) async {
-        final DateTime now = DateTime.now();
-        final notifier = provider.read(listeningProvider.notifier);
-        String songId = lastPlayedSong != null
-            ? lastPlayedSong.songId
-            : queue.value[_player.currentIndex ?? 0].extras?['songId'];
+    print('Audio handler container: ${identityHashCode(provider)}');
 
-        bool canUpdate = recentlyPlayedSongs
-            .map((r) => r.songId)
-            .contains(songId);
-        String? docToBeDeleted =
-            (recentlyPlayedSongs.length >= 30 && !canUpdate)
-            ? recentlyPlayedSongs.last.songId
-            : null;
+    final recentlyPlayedSongs = await provider
+        .read(recentlyPlayedProvider.future)
+        .timeout(const Duration(seconds: 15));
 
-        RecentlyPlayed recentlyPlayed;
-        RecentlyPlayedHistory recentlyPlayedHistory;
+    print('Recently played songs: $recentlyPlayedSongs');
 
-        if (lastPlayedSong != null) {
-          recentlyPlayed = RecentlyPlayed(
-            songId: songId,
-            playedAt: lastPlayedSong.playedAt,
-            completed: completed,
-            durationPlayed: lastPlayedSong.duration,
-          );
+    final DateTime now = DateTime.now();
+    final notifier = provider.read(listeningProvider.notifier);
+    String songId = lastPlayedSong != null
+        ? lastPlayedSong.songId
+        : getCurrentSongId() ?? '';
 
-          recentlyPlayedHistory = RecentlyPlayedHistory(
-            id: const Uuid().v4(),
-            songId: songId,
-            completed: completed,
-            durationPlayed: lastPlayedSong.duration,
-            startedAt: lastPlayedSong.playedAt,
-            endedAt: lastPlayedSong.playedAt.add(
-              Duration(seconds: lastPlayedSong.duration),
-            ),
-          );
-        } else {
-          recentlyPlayed = RecentlyPlayed(
-            songId: songId,
-            playedAt: _playedAt ?? now,
-            completed: completed,
-            durationPlayed: _player.position.inSeconds,
-          );
+    bool canUpdate = recentlyPlayedSongs.map((r) => r.songId).contains(songId);
+    String? docToBeDeleted = (recentlyPlayedSongs.length >= 30 && !canUpdate)
+        ? recentlyPlayedSongs.last.songId
+        : null;
 
-          recentlyPlayedHistory = RecentlyPlayedHistory(
-            id: const Uuid().v4(),
-            songId: songId,
-            completed: completed,
-            durationPlayed: _player.position.inSeconds,
-            startedAt: _playedAt ?? now,
-            endedAt: now,
-          );
-        }
+    RecentlyPlayed recentlyPlayed;
+    RecentlyPlayedHistory recentlyPlayedHistory;
 
-        await notifier.addRecentlyPlayed(
-          AddRecentlyPlayedParams(
-            recentlyPlayed: recentlyPlayed,
-            canUpdate: canUpdate,
-            docToBeDeleted: docToBeDeleted,
-          ),
-        );
-        await notifier.addRecentlyPlayedHistory(
-          AddRecentlyPlayedHistoryParams(recentlyPlayedHistory),
-        );
+    if (lastPlayedSong != null) {
+      recentlyPlayed = RecentlyPlayed(
+        songId: songId,
+        playedAt: lastPlayedSong.playedAt,
+        completed: completed,
+        durationPlayed: lastPlayedSong.duration,
+      );
 
-        debugPrint('History Updated');
-      },
-      loading: () => <RecentlyPlayed>[],
-      error: (error, stackTrace) => <RecentlyPlayed>[],
+      recentlyPlayedHistory = RecentlyPlayedHistory(
+        id: const Uuid().v4(),
+        songId: songId,
+        completed: completed,
+        durationPlayed: lastPlayedSong.duration,
+        startedAt: lastPlayedSong.playedAt,
+        endedAt: lastPlayedSong.playedAt.add(
+          Duration(seconds: lastPlayedSong.duration),
+        ),
+      );
+      print("Both songs are ready to sync");
+    } else {
+      recentlyPlayed = RecentlyPlayed(
+        songId: songId,
+        playedAt: _playedAt ?? now,
+        completed: completed,
+        durationPlayed: _player.position.inSeconds,
+      );
+
+      recentlyPlayedHistory = RecentlyPlayedHistory(
+        id: const Uuid().v4(),
+        songId: songId,
+        completed: completed,
+        durationPlayed: _player.position.inSeconds,
+        startedAt: _playedAt ?? now,
+        endedAt: now,
+      );
+    }
+
+    await notifier.addRecentlyPlayed(
+      AddRecentlyPlayedParams(
+        recentlyPlayed: recentlyPlayed,
+        canUpdate: canUpdate,
+        docToBeDeleted: docToBeDeleted,
+      ),
     );
+    print('Added recently played');
+    await notifier.addRecentlyPlayedHistory(
+      AddRecentlyPlayedHistoryParams(recentlyPlayedHistory),
+    );
+    print('Added recently played history');
+
+    debugPrint('History Updated');
   }
 
   @override
   Future<void> play() async {
     if (_player.processingState == .completed && !_player.hasNext) {
       await _player.seek(Duration.zero);
-      onSongChanged(queue.value[_player.currentIndex ?? 0].extras?['songId']);
+      onSongChanged(getCurrentSongId() ?? '');
     }
     await _player.play();
   }
@@ -409,14 +470,14 @@ class AudioPlayerHandler extends BaseAudioHandler
   @override
   Future<void> skipToNext() async {
     _stopSongDurationTimer();
-    await updateRecentlyPlayed(completed: false);
+    await _enqueueHistoryUpdate(completed: false);
     await _player.seekToNext();
   }
 
   @override
   Future<void> skipToPrevious() async {
     _stopSongDurationTimer();
-    await updateRecentlyPlayed(completed: false);
+    await _enqueueHistoryUpdate(completed: false);
     await _player.seekToPrevious();
   }
 

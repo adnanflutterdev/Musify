@@ -69,7 +69,13 @@ class UserDataSource {
 
   Future<List<RecentlyPlayedHistory>> getRecentlyPlayedHistory() async {
     final history = await recentlyPlayedHistoryCol
-        .orderBy('endedAt', descending: true)
+        // .orderBy('endedAt', descending: true)
+        .where(
+          'startedAt',
+          isGreaterThanOrEqualTo: Timestamp.fromDate(
+            DateTime.now().subtract(const Duration(days: 7)),
+          ),
+        )
         .get();
     return history.docs
         .map((e) => RecentlyPlayedHistory.fromFirebase(e.data()))

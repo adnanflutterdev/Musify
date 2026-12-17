@@ -39,73 +39,68 @@ class SongList extends ConsumerWidget {
             textScaler.scale(textStyle.fontSize!) * lineHeight * 2;
 
         final boxHeight = imageSize + 5 + textHeight + (verticalPadding * 4);
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: .start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(title, style: context.text.headlineLarge),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      AppNavigator.push(
-                        PlaylistScreen(title: title, songs: songs),
-                      );
-                    },
-                    child: const Text('View All'),
-                  ),
-                ],
-              ),
-              Container(
-                height: boxHeight,
-                decoration: BoxDecoration(
-                  color: context.colors.surface,
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                  boxShadow: [AppShadow.shadowLvl1(context)],
-                ),
-                padding: EdgeInsets.all(verticalPadding),
-                child: ListView.separated(
-                  scrollDirection: .horizontal,
-                  itemCount: songs.length,
-                  itemBuilder: (context, index) {
-                    final song = songs[index];
-
-                    return CustomInkWell(
-                      onTap: () =>
-                          AppNavigator.push(SongDetailsScreen(song: song)),
-                      splashColor: context.colors.selection,
-
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: verticalPadding,
-                        ),
-                        child: SizedBox(
-                          width: imageSize,
-                          child: Column(
-                            crossAxisAlignment: .start,
-                            children: [
-                              _buildImage(song.media.coverImage, imageSize),
-                              AppSpacing.h4,
-                              Text(
-                                '${song.title}${song.getArtists.isNotEmpty ? ' - ' : ''}${song.getArtists}',
-                                maxLines: 2,
-                                overflow: .ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+        return Column(
+          crossAxisAlignment: .start,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(title, style: context.text.headlineLarge)),
+                TextButton(
+                  onPressed: () {
+                    AppNavigator.push(
+                      PlaylistScreen(title: title, songs: songs),
                     );
                   },
-                  separatorBuilder: (context, index) => AppSpacing.w4,
+                  child: const Text('View All'),
                 ),
+              ],
+            ),
+            Container(
+              height: boxHeight,
+              decoration: BoxDecoration(
+                color: context.colors.surface,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                boxShadow: [AppShadow.shadowLvl1(context)],
               ),
-            ],
-          ),
+              padding: EdgeInsets.all(verticalPadding),
+              child: ListView.separated(
+                scrollDirection: .horizontal,
+                itemCount: songs.length,
+                itemBuilder: (context, index) {
+                  final song = songs[index];
+
+                  return CustomInkWell(
+                    onTap: () =>
+                        AppNavigator.push(SongDetailsScreen(song: song)),
+                    splashColor: context.colors.selection,
+
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: verticalPadding,
+                      ),
+                      child: SizedBox(
+                        width: imageSize,
+                        child: Column(
+                          crossAxisAlignment: .start,
+                          children: [
+                            _buildImage(song.media.coverImage, imageSize),
+                            AppSpacing.h4,
+                            Text(
+                              '${song.title}${song.getArtists.isNotEmpty ? ' - ' : ''}${song.getArtists}',
+                              maxLines: 2,
+                              overflow: .ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+                separatorBuilder: (context, index) => AppSpacing.w4,
+              ),
+            ),
+          ],
         );
       },
     );

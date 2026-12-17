@@ -19,10 +19,13 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await AppPreferences.initialize();
-
+  final container = ProviderContainer();
   // AudioService setup
-  audioHandler = await AudioService.init(
-    builder: () => AudioPlayerHandler(ProviderContainer()),
+  await AudioService.init(
+    builder: () {
+      audioHandler = AudioPlayerHandler(container);
+      return audioHandler;
+    },
     config: const AudioServiceConfig(
       androidNotificationChannelId: 'com.musify.app.audio',
       androidNotificationChannelName: 'Audio Playback',
@@ -31,7 +34,9 @@ void main() async {
     ),
   );
 
-  runApp(const ProviderScope(child: Musify()));
+  await audioHandler.initialization;
+
+  runApp(UncontrolledProviderScope(container: container, child: Musify()));
 }
 
 class Musify extends ConsumerWidget {

@@ -11,70 +11,67 @@ class SongListLoader extends StatelessWidget {
   Widget build(BuildContext context) {
     double width = context.width;
     double height = 15;
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: .spaceBetween,
-            children: [
-              Container(
-                width: width.getPercentage(40),
-                height: height + 10,
-                decoration: getDecoration(context),
-              ),
-              Container(
-                width: width.getPercentage(15),
-                height: height,
-                decoration: getDecoration(context),
-              ),
-            ],
-          ),
-          AppSpacing.h12,
-          Container(
-            width: width,
-            decoration: getDecoration(context),
-            padding: const EdgeInsets.symmetric(vertical: 8.0),
-            child: Row(
-              mainAxisAlignment: .spaceEvenly,
-              children: List.generate(
-                3,
-                (index) => Column(
-                  crossAxisAlignment: .start,
-                  children: [
-                    Container(
-                      width: width.getPercentage(28),
-                      height: width.getPercentage(28),
-                      decoration: getDecoration(
-                        context,
-                        context.colors.surfaceVariant,
-                      ),
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: .spaceBetween,
+          children: [
+            Container(
+              width: width.getPercentage(40),
+              height: height + 10,
+              decoration: getDecoration(context),
+            ),
+            Container(
+              width: width.getPercentage(15),
+              height: height,
+              decoration: getDecoration(context),
+            ),
+          ],
+        ),
+        AppSpacing.h12,
+        Container(
+          width: width,
+          decoration: getDecoration(context),
+          padding: const EdgeInsets.symmetric(vertical: 8.0),
+          child: Row(
+            mainAxisAlignment: .spaceEvenly,
+            children: List.generate(
+              3,
+              (index) => Column(
+                crossAxisAlignment: .start,
+                children: [
+                  Container(
+                    width: width.getPercentage(28),
+                    height: width.getPercentage(28),
+                    decoration: getDecoration(
+                      context,
+                      context.colors.surfaceVariant,
                     ),
-                    AppSpacing.h4,
-                    Container(
-                      width: width.getPercentage(28),
-                      height: height,
-                      decoration: getDecoration(
-                        context,
-                        context.colors.surfaceVariant,
-                      ),
+                  ),
+                  AppSpacing.h4,
+                  Container(
+                    width: width.getPercentage(28),
+                    height: height,
+                    decoration: getDecoration(
+                      context,
+                      context.colors.surfaceVariant,
                     ),
-                    AppSpacing.h4,
-                    Container(
-                      width: width.getPercentage(24),
-                      height: height,
-                      decoration: getDecoration(
-                        context,
-                        context.colors.surfaceVariant,
-                      ),
+                  ),
+                  AppSpacing.h4,
+                  Container(
+                    width: width.getPercentage(24),
+                    height: height,
+                    decoration: getDecoration(
+                      context,
+                      context.colors.surfaceVariant,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

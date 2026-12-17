@@ -106,6 +106,7 @@ class UserRepositoryImpl implements UserRepository {
   @override
   Stream<List<RecentlyPlayed>> getRecentlyPlayed() {
     try {
+      print('got recently played');
       return dataSource.getRecentlyPlayed();
     } on FirebaseException catch (e) {
       return Stream.error(e.message ?? 'Failed to get recently played songs');
