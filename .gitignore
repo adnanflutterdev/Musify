@@ -53,3 +53,5 @@ app.*.map.json
 /firebase.json
 # Widget Preview related
 .widget_preview/
+config.bat
+node_modules
